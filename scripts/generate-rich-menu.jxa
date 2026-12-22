@@ -1,0 +1,106 @@
+ObjC.import("AppKit");
+ObjC.import("Foundation");
+
+function run(argv) {
+  const outPath = argv && argv.length > 0
+    ? argv[0]
+    : "./assets/rich-menu.png";
+
+  const W = 2500;
+  const H = 480;
+
+  const rep = $.NSBitmapImageRep.alloc.initWithBitmapDataPlanesPixelsWidePixelsHighBitsPerSampleSamplesPerPixelHasAlphaIsPlanarColorSpaceNameBytesPerRowBitsPerPixel(
+    null,
+    W,
+    H,
+    8,
+    4,
+    true,
+    false,
+    $.NSCalibratedRGBColorSpace,
+    0,
+    0
+  );
+
+  const ctx = $.NSGraphicsContext.graphicsContextWithBitmapImageRep(rep);
+  $.NSGraphicsContext.saveGraphicsState;
+  $.NSGraphicsContext.setCurrentContext(ctx);
+
+  function rgba(r, g, b, a) {
+    return $.NSColor.colorWithCalibratedRedGreenBlueAlpha(r / 255, g / 255, b / 255, a);
+  }
+
+  // Soft fresh botanical green tray background
+  rgba(238, 246, 240, 1).setFill;
+  $.NSRectFill($.NSMakeRect(0, 0, W, H));
+
+  // Subtle top border divider
+  rgba(209, 229, 214, 1).setFill;
+  $.NSRectFill($.NSMakeRect(0, H - 4, W, 4));
+
+  const buttons = [
+    { label: "點播 ☁️", accent: rgba(232, 244, 253, 1), border: rgba(182, 216, 240, 1) },
+    { label: "召喚 ❄️", accent: rgba(236, 247, 250, 1), border: rgba(178, 220, 232, 1) },
+    { label: "請示 🌕", accent: rgba(254, 248, 230, 1), border: rgba(238, 214, 152, 1) },
+  ];
+
+  const padX = 56;
+  const gapX = 44;
+  const padY = 66;
+  const cardW = Math.floor((W - padX * 2 - gapX * 2) / 3);
+  const cardH = H - padY * 2;
+  const radius = 84;
+
+  const font =
+    $.NSFont.fontWithNameSize($("PingFangTC-Semibold"), 118) ||
+    $.NSFont.boldSystemFontOfSize(118);
+
+  const textColor = rgba(30, 58, 43, 1);
+
+  for (let i = 0; i < buttons.length; i++) {
+    const x = padX + i * (cardW + gapX);
+    const y = padY;
+    const rect = $.NSMakeRect(x, y, cardW, cardH);
+
+    // Card drop shadow
+    $.NSGraphicsContext.saveGraphicsState;
+    const shadow = $.NSShadow.alloc.init;
+    shadow.setShadowColor(rgba(28, 72, 46, 0.12));
+    shadow.setShadowOffset($.NSMakeSize(0, -10));
+    shadow.setShadowBlurRadius(24);
+    shadow.set;
+
+    const pillPath = $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius(
+      rect,
+      radius,
+      radius
+    );
+    rgba(255, 255, 255, 1).setFill;
+    pillPath.fill;
+    $.NSGraphicsContext.restoreGraphicsState;
+
+    // Subtle colored inner wash at bottom half or soft border
+    pillPath.setLineWidth(5);
+    buttons[i].border.setStroke;
+    pillPath.stroke;
+
+    // Centered label with PingFang TC + Apple Color Emoji
+    const attrs = $.NSMutableDictionary.alloc.init;
+    attrs.setObjectForKey(font, $("NSFont"));
+    attrs.setObjectForKey(textColor, $("NSColor"));
+    const nsStr = $.NSString.stringWithString(buttons[i].label);
+    const strSize = nsStr.sizeWithAttributes(attrs);
+    const tx = x + (cardW - strSize.width) / 2;
+    const ty = y + (cardH - strSize.height) / 2 - 4;
+    nsStr.drawAtPointWithAttributes($.NSMakePoint(tx, ty), attrs);
+  }
+
+  $.NSGraphicsContext.restoreGraphicsState;
+
+  const pngData = rep.representationUsingTypeProperties(
+    $.NSBitmapImageFileTypePNG,
+    $.NSDictionary.dictionary
+  );
+  const ok = pngData.writeToFileAtomically($(outPath), true);
+  return ok ? "OK: " + outPath : "FAILED";
+}

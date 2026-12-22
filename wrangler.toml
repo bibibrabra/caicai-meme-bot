@@ -1,0 +1,14 @@
+name = "caicai-meme-bot"
+main = "src/index.ts"
+compatibility_date = "2026-11-20"
+
+# 非機密環境變數（Google Sheet 公開 CSV 網址）
+# 機密變數 LINE_CHANNEL_SECRET 與 LINE_CHANNEL_ACCESS_TOKEN 請勿寫在此檔案中，
+# 務必使用 `npx wrangler secret put` 寫入 Cloudflare Workers Secrets（本機開發可放於 .dev.vars）。
+[vars]
+SHEET_CSV_URL = "your-google-sheet-csv-url"
+
+[[d1_databases]]
+binding = "MEME_DB"
+database_name = "caicai-meme-state"
+database_id = "your-database-id"
