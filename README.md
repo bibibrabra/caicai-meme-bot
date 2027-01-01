@@ -96,6 +96,10 @@ Create D1 with `npx wrangler d1 create <database-name>`, apply `migrations/0001_
 - Load only images you have the right to use.
 - If a LINE credential leaks, revoke or reissue it in the LINE Developers Console and update the Worker secret.
 
+### License
+
+MIT License. See [LICENSE](LICENSE).
+
 ---
 
 ## 繁體中文
@@ -176,3 +180,7 @@ Git 會忽略 `wrangler.toml`、`.dev.vars` 與 `.env`，版本控制中只有�
 - 知道已發布 CSV 網址或公開圖片網址的人都能讀取內容，請勿在其中放私人資訊。
 - 請只使用你有權使用的圖片。
 - 若 LINE 憑證外洩，請到 LINE Developers Console 撤銷或重新發行，並更新 Worker secret。
+
+### 授權
+
+MIT 授權。詳見 [LICENSE](LICENSE)。
