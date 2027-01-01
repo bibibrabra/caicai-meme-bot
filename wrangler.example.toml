@@ -1,0 +1,19 @@
+# Copy this file to wrangler.toml and replace the placeholders.
+# wrangler.toml is ignored by Git.
+# The default names match the original deployment. New users should choose their own names.
+name = "caicai-meme-bot"
+main = "src/index.ts"
+compatibility_date = "2026-11-20"
+
+# Never put LINE secrets here. Use:
+#   npx wrangler secret put LINE_CHANNEL_SECRET
+#   npx wrangler secret put LINE_CHANNEL_ACCESS_TOKEN
+# For local development, put them in .dev.vars.
+[vars]
+SHEET_CSV_URL = "your-google-sheet-csv-url"
+
+[[d1_databases]]
+binding = "MEME_DB"
+database_name = "caicai-meme-state"
+database_id = "your-database-id"
+migrations_dir = "migrations"
