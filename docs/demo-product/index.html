@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Product demo: LINE random meme bot</title>
+<style>
+  :root { --green: #06C755; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; }
+  body {
+    font-family: "Inter", "Noto Sans CJK TC", "Noto Color Emoji", sans-serif;
+    color: #eef2ff; background: #0b1020; position: relative;
+  }
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(800px 500px at 0% 0%, rgba(6,199,85,.16), transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, rgba(139,123,255,.24), transparent 60%),
+      linear-gradient(180deg, #0d1428, #090d1a);
+  }
+  .scene { position: absolute; inset: 0; }
+
+  .phone {
+    position: absolute; left: 420px; top: 14px; width: 440px; height: 572px;
+    border-radius: 36px; overflow: hidden; background: #8ea6c4;
+    box-shadow: 0 30px 70px rgba(0,0,0,.45), 0 0 0 7px #1a2033, 0 0 0 8px rgba(255,255,255,.08);
+  }
+  .lhead { background: var(--green); color: #fff; padding: 6px 20px; height: 76px; display: flex; flex-direction: column; justify-content: center; }
+  .lhead .app { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 16px; opacity: .95; letter-spacing: .02em; }
+  .bubble-ic { width: 18px; height: 18px; border-radius: 50% 50% 50% 4px; background: #fff; display: inline-block; position: relative; }
+  .bubble-ic:after { content: ""; position: absolute; left: 4px; top: 8px; width: 10px; height: 2px; background: var(--green); box-shadow: 0 -4px 0 var(--green); }
+  .lhead h2 { font-size: 23px; margin-top: 2px; font-weight: 700; line-height: 28px; }
+  .lhead h2 small { font-family: "Noto Sans CJK TC", sans-serif; font-size: 16px; font-weight: 500; opacity: .9; margin-left: 6px; }
+  .lhead .sub { font-size: 12px; opacity: .92; margin-top: 1px; line-height: 16px; }
+
+  .chat { position: absolute; left: 0; right: 0; top: 76px; bottom: 124px; overflow: hidden; }
+  .chatinner { position: absolute; left: 0; right: 0; top: 0; padding: 14px 14px 0; }
+  .msg { display: flex; gap: 8px; margin-bottom: 10px; align-items: flex-start; }
+  .msg.me { justify-content: flex-end; }
+  .av { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px; }
+  .who { font-size: 11.5px; color: #f4f7fb; margin: 0 0 2px 2px; text-shadow: 0 1px 1px rgba(0,0,0,.15); }
+  .bub { background: #fff; color: #1f2430; border-radius: 17px; padding: 8px 13px; font-size: 16px; max-width: 260px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .msg.me .bub { background: #8de055; }
+  .bub.img { padding: 4px; background: #fff; position: relative; }
+  .bub.img img { display: block; width: 196px; height: 196px; border-radius: 13px; object-fit: cover; }
+  .gifbadge { position: absolute; left: 11px; bottom: 11px; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: #fff; background: rgba(0,0,0,.5); padding: 2px 6px; border-radius: 6px; }
+  .time { font-size: 10.5px; color: #eef3f9; align-self: flex-end; margin-bottom: 2px; }
+  .typing { display: flex; gap: 5px; align-items: center; padding: 12px 14px; }
+  .typing i { width: 8px; height: 8px; border-radius: 50%; background: #9aa6b5; display: block; }
+
+  .qr { position: absolute; left: 0; right: 0; bottom: 64px; height: 60px; display: flex; align-items: center; padding: 0 14px; }
+  .chip {
+    background: #fff; color: #1f2430; border-radius: 22px; padding: 10px 22px; font-size: 16px; font-weight: 650;
+    box-shadow: 0 6px 16px rgba(0,0,0,.22), 0 0 0 2px rgba(255,255,255,.7); position: relative;
+  }
+  .inputbar { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #fff; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-top: 1px solid #e5e7eb; }
+  .inputbar .field { flex: 1; height: 38px; border-radius: 19px; background: #f1f3f5; color: #9aa3af; font-size: 14px; display: flex; align-items: center; padding: 0 14px; }
+  .inputbar .menu { font-size: 12px; color: #6b7280; border: 1px solid #d1d5db; border-radius: 8px; padding: 4px 8px; }
+  .tap { position: absolute; width: 54px; height: 54px; border-radius: 50%; border: 3px solid rgba(255,255,255,.98); background: rgba(255,255,255,.38); pointer-events: none; opacity: 0; z-index: 6; }
+  .ripple { position: absolute; border-radius: 50%; border: 3px solid rgba(6,199,85,.9); pointer-events: none; opacity: 0; z-index: 5; }
+
+  .caption { position: absolute; left: 40px; right: 40px; bottom: 22px; text-align: center; }
+  .caption .en { font-size: 26px; font-weight: 650; letter-spacing: -.01em; }
+  .caption .zh { font-family: "Noto Sans CJK TC", sans-serif; font-size: 19px; color: #b7c3de; margin-top: 4px; }
+  .foot { position: absolute; right: 18px; bottom: 6px; font-size: 11px; color: rgba(200,210,235,.55); }
+
+  #end { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #0b1020; }
+  #end h1 { font-size: 52px; letter-spacing: -.03em; }
+  #end .repo { margin-top: 28px; font-family: "JetBrains Mono", monospace; font-size: 28px; padding: 14px 22px; border-radius: 16px; background: #0f1830; border: 1px solid rgba(139,123,255,.6); }
+  #end .inst { margin-top: 14px; font-family: "JetBrains Mono", monospace; font-size: 20px; color: #b7c3de; }
+  #end .zh { font-family: "Noto Sans CJK TC", sans-serif; margin-top: 18px; font-size: 19px; color: #b7c3de; }
+  #end .foot { bottom: 18px; right: 0; left: 0; text-align: center; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<section class="scene" id="main">
+  <div class="phone" id="phone">
+    <div class="lhead">
+      <div class="app"><span class="bubble-ic"></span> LINE chat</div>
+      <h2>Weekend Crew <small>週末小隊</small></h2>
+      <div class="sub">Group · 3 members</div>
+    </div>
+    <div class="chat"><div class="chatinner" id="chatinner"></div></div>
+    <div class="qr"><div class="chip" id="chip0">Random Picture</div></div>
+    <div class="inputbar"><div class="menu">Menu</div><div class="field">Aa</div></div>
+    <div class="ripple" id="ripple"></div>
+    <div class="tap" id="tap"></div>
+  </div>
+
+  <div class="caption">
+    <div class="en" id="capEn"></div>
+    <div class="zh" id="capZh"></div>
+  </div>
+  <div class="foot">Illustrative mockup · not affiliated with LINE</div>
+</section>
+
+<section class="scene" id="end">
+  <h1>Random images in LINE</h1>
+  <div class="repo">bibibrabra/line-random-meme-bot</div>
+  <div class="inst">Self-host on Cloudflare Workers</div>
+  <div class="zh">自建梗圖資料庫，在 LINE 聊天中隨點隨回一張隨機圖片</div>
+  <div class="foot">Illustrative mockup · not affiliated with LINE</div>
+</section>
+
+<div id="preload" style="display:none"></div>
+
+<script>
+const CLIPS = [
+  { dir: "clip1", n: 61 },
+  { dir: "clip2", n: 61 },
+  { dir: "clip3", n: 61 },
+];
+const frameSrc = (c, k) => "assets/" + CLIPS[c].dir + "/f" + String(k + 1).padStart(3, "0") + ".jpg";
+const pre = document.getElementById("preload");
+CLIPS.forEach((c, ci) => { for (let k = 0; k < c.n; k++) { const im = document.createElement("img"); im.src = frameSrc(ci, k); pre.appendChild(im); } });
+
+const chat = document.getElementById("chatinner");
+function addText(side, who, color, text, time) {
+  const m = document.createElement("div");
+  m.className = "msg" + (side === "me" ? " me" : "");
+  if (side === "me") m.innerHTML = '<div class="time">' + time + '</div><div class="bub">' + text + '</div>';
+  else m.innerHTML = '<div class="av" style="background:' + color + '">' + who[0] + '</div><div><div class="who">' + who + '</div><div class="bub">' + text + '</div></div>';
+  chat.appendChild(m);
+  return m;
+}
+function addTyping() {
+  const m = document.createElement("div");
+  m.className = "msg";
+  m.innerHTML = '<div class="av" style="background:#7c6cf0">M</div><div><div class="who">Meme Bot</div><div class="bub typing"><i></i><i></i><i></i></div></div>';
+  chat.appendChild(m);
+  return m;
+}
+function addClip(c, time) {
+  const m = document.createElement("div");
+  m.className = "msg";
+  m.innerHTML = '<div class="av" style="background:#7c6cf0">M</div><div><div class="who">Meme Bot</div><div class="bub img"><img src="' + frameSrc(c, 0) + '"><span class="gifbadge">GIF</span></div></div><div class="time">' + time + '</div>';
+  chat.appendChild(m);
+  return m;
+}
+const m0 = addText("other", "Alex", "#f59e0b", "Send something funny!", "20:14");
+const rounds = [
+  { send: addText("me", "", "", "Random Picture", "20:15"), typing: addTyping(), clip: addClip(0, "20:15") },
+  { send: addText("me", "", "", "Random Picture", "20:15"), typing: addTyping(), clip: addClip(1, "20:15") },
+  { send: addText("me", "", "", "Random Picture", "20:16"), typing: addTyping(), clip: addClip(2, "20:16") },
+];
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const span = (t, a, b) => clamp((t - a) / (b - a));
+const fade = (t, s, d) => ease(span(t, s, s + d));
+
+// timeline in source seconds (before 1.5x speed-up)
+const R = [
+  { tap: 4.2, send: 4.8, typing: 5.6, reply: 7.2 },
+  { tap: 14.6, send: 15.2, typing: 16.0, reply: 17.6 },
+  { tap: 25.0, send: 25.6, typing: 26.4, reply: 28.0 },
+];
+const END = 36.2;
+
+function pop(el, t, s, d) {
+  const p = fade(t, s, d);
+  el.style.opacity = String(p);
+  el.style.transform = "translateY(" + ((1 - p) * 10) + "px) scale(" + (0.96 + 0.04 * p) + ")";
+  el.style.display = p <= 0 ? "none" : "flex";
+}
+
+window.render = function (t) {
+  const main = document.getElementById("main");
+  const end = document.getElementById("end");
+  main.style.opacity = String(fade(t, 0, .6) * (1 - fade(t, END - .4, .5)));
+  end.style.opacity = String(fade(t, END, .6));
+
+  rounds.forEach((r, i) => {
+    const T = R[i];
+    pop(r.send, t, T.send, .35);
+    const typingOn = t >= T.typing && t < T.reply;
+    r.typing.style.display = typingOn ? "flex" : "none";
+    r.typing.style.opacity = String(fade(t, T.typing, .25));
+    if (typingOn) {
+      r.typing.querySelectorAll(".typing i").forEach((d, k) => {
+        const b = Math.max(0, Math.sin((t - T.typing) * 7 - k * 0.9));
+        d.style.transform = "translateY(" + (-4 * b) + "px)";
+        d.style.opacity = String(0.5 + 0.5 * b);
+      });
+    }
+    pop(r.clip, t, T.reply, .4);
+    if (t >= T.reply) {
+      const k = Math.floor((t - T.reply) * 12) % CLIPS[i].n;
+      const img = r.clip.querySelector("img");
+      const s = frameSrc(i, k);
+      if (!img.getAttribute("src").endsWith(s)) img.setAttribute("src", s);
+    }
+  });
+
+  // keep latest message in view, anchored to the bottom
+  const view = document.querySelector(".chat").clientHeight;
+  const h = chat.scrollHeight;
+  const over = Math.max(0, h - view + 6);
+  chat.style.transform = "translateY(" + (-over) + "px)";
+
+  // floating button: idle bob + press
+  const chip = document.getElementById("chip0");
+  const tap = document.getElementById("tap");
+  const ripple = document.getElementById("ripple");
+  const phone = document.getElementById("phone");
+  let pressed = 0, tapP = -1;
+  R.forEach((T) => {
+    if (t >= T.tap - .7 && t < T.tap + .7) tapP = span(t, T.tap - .7, T.tap + .7);
+    if (t >= T.tap && t < T.tap + .35) pressed = 1 - span(t, T.tap, T.tap + .35);
+  });
+  const bob = Math.sin(t * 2.2) * 3;
+  chip.style.transform = "translateY(" + bob + "px) scale(" + (1 - 0.08 * pressed) + ")";
+  chip.style.background = pressed > 0 ? "#d9fbe6" : "#fff";
+  chip.style.boxShadow = "0 " + (6 - 3 * pressed) + "px " + (16 - 8 * pressed) + "px rgba(0,0,0,.22), 0 0 0 " + (2 + 3 * pressed) + "px rgba(6,199,85," + (0.25 + 0.5 * pressed) + ")";
+  const cr = chip.getBoundingClientRect(), pr = phone.getBoundingClientRect();
+  const cx = cr.left - pr.left + cr.width * 0.62, cy = cr.top - pr.top + cr.height / 2;
+  if (tapP >= 0) {
+    tap.style.opacity = String(Math.sin(tapP * Math.PI));
+    const sc = 1.35 - 0.55 * ease(Math.min(1, tapP * 1.5));
+    tap.style.transform = "scale(" + sc + ")";
+    tap.style.left = (cx - 27) + "px"; tap.style.top = (cy - 27) + "px";
+    const rp = clamp((tapP - 0.45) / 0.55);
+    ripple.style.opacity = String(rp > 0 ? (1 - rp) * 0.9 : 0);
+    const rs = 20 + rp * 70;
+    ripple.style.width = rs + "px"; ripple.style.height = rs + "px";
+    ripple.style.left = (cx - rs / 2) + "px"; ripple.style.top = (cy - rs / 2) + "px";
+  } else { tap.style.opacity = "0"; ripple.style.opacity = "0"; }
+
+  const en = document.getElementById("capEn"), zh = document.getElementById("capZh");
+  let c;
+  if (t < R[0].tap) c = ["Tap the “Random Picture” button in your LINE chat", "在 LINE 聊天室點一下「Random Picture」按鈕"];
+  else if (t < R[1].tap) c = ["The bot replies right away with a random animated image", "機器人立刻回傳一張隨機的動態圖片"];
+  else if (t < R[2].tap) c = ["Tap again — a different random image", "再點一次，換一張不同的隨機圖片"];
+  else c = ["Every tap brings another random image", "每點一次，就有另一張隨機圖片"];
+  en.textContent = c[0]; zh.textContent = c[1];
+};
+window.render(0);
+</script>
+</body>
+</html>

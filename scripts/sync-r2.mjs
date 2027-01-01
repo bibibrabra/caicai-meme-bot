@@ -2,10 +2,17 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-const BUCKET = "your-r2-bucket";
-const PUBLIC_BASE = "https://your-R2-bucket.r2.dev";
-const SRC_DIR = "./memes";
-const ENV = { ...process.env, PATH: `./node_modules/.bin:${process.env.PATH || ""}` };
+const BUCKET = process.env.R2_BUCKET || "your-r2-bucket";
+const PUBLIC_BASE = (process.env.R2_PUBLIC_BASE || "https://your-R2-bucket.r2.dev").replace(/\/+$/, "");
+const SRC_DIR = process.env.MEME_SRC_DIR || "./memes";
+const ENV = {
+  ...process.env,
+  PATH: path.resolve("node_modules/.bin") + path.delimiter + (process.env.PATH || ""),
+};
+
+if (BUCKET === "your-r2-bucket" || PUBLIC_BASE === "https://your-R2-bucket.r2.dev") {
+  throw new Error("Set R2_BUCKET and R2_PUBLIC_BASE before running this script.");
+}
 
 // Old duplicate keys on R2 (we intentionally KEEP 哈味.png and 馬斯克樂觀.png since they are not in your-r2-bucket)
 const OLD_DUPLICATE_KEYS = [

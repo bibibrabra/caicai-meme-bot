@@ -1,4 +1,2 @@
-# 本機開發使用：複製為 .dev.vars 並填入真實金鑰（.dev.vars 已加入 .gitignore，不會被版控或部署）
-# 正式環境請使用 `npx wrangler secret put LINE_CHANNEL_SECRET` 與 `npx wrangler secret put LINE_CHANNEL_ACCESS_TOKEN`
-LINE_CHANNEL_SECRET=your_line_channel_secret
-LINE_CHANNEL_ACCESS_TOKEN=your_line_channel_access_token
+LINE_CHANNEL_SECRET=
+LINE_CHANNEL_ACCESS_TOKEN=
