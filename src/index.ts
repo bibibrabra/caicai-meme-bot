@@ -73,7 +73,7 @@ export default {
 
     // Health check endpoint
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
-      return new Response("菜菜不吃梗梗 LINE Bot is running.", {
+      return new Response("line-random-meme-bot LINE Bot is running.", {
         status: 200,
         headers: { "Content-Type": "text/plain; charset=utf-8" },
       });
